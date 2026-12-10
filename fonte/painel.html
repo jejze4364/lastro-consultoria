@@ -1,0 +1,36 @@
+
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Área restrita</span>
+    <h1>Interessados</h1>
+    <p class="lead">Contatos e inscrições recebidos pelo site, atualizados em tempo real. Visível apenas para os donos e editores da página.</p>
+  </div>
+</section>
+<section style="padding-top:48px">
+  <div class="container">
+    <p id="aviso" class="aviso" hidden></p>
+    <div class="kpis">
+      <div><span id="k-total">0</span>Interessados</div>
+      <div><span id="k-novos">0</span>Novos</div>
+      <div><span id="k-reuniao">0</span>Reuniões agendadas</div>
+      <div><span id="k-clientes">0</span>Clientes</div>
+      <div><span id="k-news">0</span>Inscritos na carta mensal</div>
+    </div>
+    <div class="filtros">
+      <input id="busca" type="search" placeholder="Buscar por nome, e-mail, telefone ou assunto" aria-label="Buscar">
+      <select id="f-status" aria-label="Filtrar por status"></select>
+      <select id="f-perfil" aria-label="Filtrar por perfil"><option value="">Todos os faturamentos</option><option>Até R$ 2 milhões</option><option>R$ 2 a 10 milhões</option><option>R$ 10 a 50 milhões</option><option>Acima de R$ 50 milhões</option><option>Família / patrimônio</option></select>
+      <button id="copiar" class="btn btn-ghost" type="button">Copiar lista (CSV)</button>
+    </div>
+    <p id="copiado" class="form-note" role="status"></p>
+    <div id="csv-box" hidden><textarea readonly rows="6" aria-label="Lista em CSV"></textarea></div>
+    <div class="tabela-wrap">
+      <table id="tabela" class="tabela stack">
+        <thead><tr><th>Interessado</th><th>Contato</th><th>Preferência</th><th>Assunto</th><th>Último contato</th><th>Status</th><th>Notas</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h2 style="margin-top:64px;font-size:1.6rem">Carta mensal</h2>
+    <ul id="news" class="news-list"></ul>
+  </div>
+</section>
