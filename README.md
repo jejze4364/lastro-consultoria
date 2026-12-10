@@ -27,7 +27,11 @@ python3 fonte/build.py . pages      # gera as páginas
 python3 fonte/verificar_links.py .  # confere os links
 ```
 
-Textos das soluções e materiais em `fonte/conteudo.py`; páginas em `fonte/build.py`. Dados de contato no início de `fonte/build.py` (`EMAIL`, `TEL`, `WHATS`, `ENDERECO`) e equipe na função `quem_somos`. Procure por `[` para achar o que falta preencher.
+Textos das soluções e materiais em `fonte/conteudo.py`; páginas em `fonte/build.py`.
+
+**Dados cadastrais e equipe:** tudo em `fonte/dados.py` (CNPJ, endereço, telefone, WhatsApp, LinkedIn, encarregado de dados e a lista da equipe, com nome, cargo, registro, minibiografia e foto). Campos vazios não aparecem no site; a seção Equipe só aparece quando houver alguém cadastrado. O gerador avisa o que falta.
+
+**Imagens:** ilustração do topo, ícones das soluções e monograma são desenhos próprios em SVG (`fonte/ilustracoes.py`). A capa de compartilhamento `assets/og.png` é gerada por `python3 fonte/capa.py` (requer Playwright). Fontes em `assets/fonts/` (SIL Open Font License).
 
 ## Banco de interessados
 

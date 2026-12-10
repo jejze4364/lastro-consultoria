@@ -10,11 +10,28 @@ OUT = pathlib.Path(sys.argv[1])
 MODO = sys.argv[2] if len(sys.argv) > 2 else "pages"
 BASE_URL = "https://jejze4364.github.io/lastro-consultoria/"
 
-EMAIL = "contato@lastroconsultoria.com.br"
-TEL = "+55 (00) 00000-0000"
-WHATS = "5500000000000"
-ENDERECO = "[Endereço completo], [Cidade] – [UF]"
-RAZAO = "Lastro Consultoria Financeira Ltda."
+from dados import DADOS, OBRIGATORIOS
+from ilustracoes import HERO, ICONES, MONOGRAMA
+
+D = DADOS
+EMAIL = D["email"]
+TEL = D["telefone"]
+WHATS = D["whatsapp"]
+ENDERECO = " — ".join(x for x in (D["endereco"], D["cidade"]) if x)
+RAZAO = D["razao_social"]
+FALTANDO = [k for k in OBRIGATORIOS if not D.get(k)]
+
+
+def tel_href(t):
+    return "tel:+55" + "".join(c for c in t if c.isdigit())
+
+
+WHATS_BTN = '<a class="whats" href="https://wa.me/__W__" rel="noopener" aria-label="Conversar pelo WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2Z"/></svg></a>'.replace("__W__", WHATS) if WHATS else ""
+
+
+def li(rotulo, valor):
+    return f"<li><strong>{rotulo}</strong>{valor}</li>" if valor else ""
+
 
 VERDE = "#1E3A34"
 LOGO = """<svg viewBox="0 0 48 48" aria-hidden="true" fill="none">
@@ -50,11 +67,12 @@ def page(arquivo, titulo, descricao, corpo, ativo=None, prefix="", extra_head=""
 <meta property="og:title" content="{html.escape(titulo)}">
 <meta property="og:description" content="{html.escape(descricao)}">
 <meta property="og:type" content="website">
+<meta property="og:image" content="{BASE_URL}assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="artifact-thumbnail" href="{prefix}assets/og.png">
 <meta name="theme-color" content="{VERDE}">
 <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="preload" href="{prefix}assets/fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{prefix}assets/style.css">
 {extra_head}
 </head>
@@ -92,21 +110,21 @@ def page(arquivo, titulo, descricao, corpo, ativo=None, prefix="", extra_head=""
       <div>
         <h4>Contato</h4>
         <ul>
-          <li>{ENDERECO}</li>
-          <li><a href="tel:+{WHATS}">{TEL}</a></li>
+          {f"<li>{ENDERECO}</li>" if ENDERECO else ""}
+          {f'<li><a href="{tel_href(TEL)}">{TEL}</a></li>' if TEL else ""}
           <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
-          <li><a href="https://www.linkedin.com/" rel="noopener">LinkedIn</a></li>
+          {f'<li><a href="{D["linkedin"]}" rel="noopener">LinkedIn</a></li>' if D["linkedin"] else ""}
         </ul>
       </div>
     </div>
     <div class="legal">
-      <span>{RAZAO} · CNPJ [00.000.000/0000-00]</span>
+      <span>{RAZAO}{(" · CNPJ " + D["cnpj"]) if D["cnpj"] else ""}</span>
       <span><a href="{prefix}privacidade.html">Política de privacidade</a> · <a href="{prefix}termos.html">Termos de uso</a>{restrita}</span>
     </div>
     <p class="disclaimer" style="margin-top:18px;font-size:.8rem">A Lastro presta consultoria em gestão financeira. Não presta serviços jurídicos nem recomenda investimentos em valores mobiliários.</p>
   </div>
 </footer>
-<a class="whats" href="https://wa.me/{WHATS}" rel="noopener" aria-label="Conversar pelo WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2Z"/></svg></a>
+{WHATS_BTN}
 <script src="{prefix}assets/site.js" defer></script>{scripts}
 </body>
 </html>
@@ -118,7 +136,7 @@ def page(arquivo, titulo, descricao, corpo, ativo=None, prefix="", extra_head=""
 
 def cards(prefix=""):
     return "\n".join(
-        f"""<a class="card" href="{prefix}solucoes/{s['slug']}.html"><span class="num">{i:02d}</span><h3>{s['titulo']}</h3><p>{s['resumo']}</p><span class="more">Saiba mais →</span></a>"""
+        f"""<a class="card" href="{prefix}solucoes/{s['slug']}.html"><span class="card-top">{ICONES.get(s['slug'], '')}<span class="num">{i:02d}</span></span><h3>{s['titulo']}</h3><p>{s['resumo']}</p><span class="more">Saiba mais →</span></a>"""
         for i, s in enumerate(SOLUCOES, 1)
     )
 
@@ -163,8 +181,8 @@ METODO = """<ol class="steps">
 def home():
     corpo = f"""
 <section class="hero">
-  <div class="hero-mark">{LOGO.format(c=VERDE)}</div>
-  <div class="container">
+  <div class="container hero-grid">
+    <div>
     <span class="eyebrow">Consultoria financeira para PMEs</span>
     <h1>Caixa previsível, dívidas sob controle, decisões com base em números.</h1>
     <div class="rule"></div>
@@ -173,6 +191,8 @@ def home():
       <a class="btn btn-primary" href="contato.html">Agendar diagnóstico</a>
       <a class="btn btn-ghost" href="calculadora.html">Calcular o custo das suas dívidas</a>
     </div>
+    </div>
+    <div class="hero-figure">{HERO}</div>
   </div>
 </section>
 
@@ -253,6 +273,16 @@ def home():
          corpo, "index.html", extra_head=ld)
 
 
+def equipe_html():
+    if not D["equipe"]:
+        return ""
+    pessoas = "".join(
+        f"""<article>{f'<div class="portrait foto"><img src="{p["foto"]}" alt="{p["nome"]}" loading="lazy"></div>' if p.get("foto") else f'<div class="portrait ilustrado">{MONOGRAMA}</div>'}
+<h3>{p["nome"]}</h3><p class="oab">{" · ".join(x for x in (p.get("cargo"), p.get("registro")) if x)}</p>{f'<p>{p["bio"]}</p>' if p.get("bio") else ""}</article>"""
+        for p in D["equipe"])
+    return f"""<section class="white"><div class="container"><span class="eyebrow">Equipe</span><h2>Quem conduz o trabalho</h2><div class="equipe">{pessoas}</div></div></section>"""
+
+
 def quem_somos():
     corpo = f"""
 <section class="page-hero"><div class="container">
@@ -276,13 +306,7 @@ def quem_somos():
     <li><h3>Trabalho em rede</h3><p>Atuamos junto com o contador e o advogado de confiança do cliente.</p></li>
   </ol>
 </div></section>
-<section class="white"><div class="container">
-  <span class="eyebrow">Equipe</span><h2>Quem conduz o trabalho</h2>
-  <div class="equipe">
-    <article><div class="portrait" role="img" aria-label="Espaço para foto">{LOGO.format(c=VERDE)}<span>Foto</span></div><h3>[Nome do sócio(a) responsável]</h3><p class="oab">[Formação e registro profissional, ex.: economista, CORECON nº]</p><p>[Trajetória em finanças corporativas, reestruturação ou controladoria.]</p></article>
-    <article><div class="portrait" role="img" aria-label="Espaço para foto">{LOGO.format(c=VERDE)}<span>Foto</span></div><h3>[Nome]</h3><p class="oab">[Cargo e formação]</p><p>[Experiência relevante.]</p></article>
-  </div>
-</div></section>
+{equipe_html()}
 {CTA.format(p="")}
 """
     page("quem-somos.html", "Quem somos | Lastro Consultoria Financeira", "Conheça a Lastro e a forma como trabalhamos.", corpo, "quem-somos.html")
@@ -434,10 +458,11 @@ def contato():
     </div>
   </form>
   <aside><ul class="contact-list">
-    <li><strong>WhatsApp</strong><a href="https://wa.me/{WHATS}" rel="noopener">Enviar mensagem</a> · {TEL}</li>
-    <li><strong>E-mail</strong><a href="mailto:{EMAIL}">{EMAIL}</a></li>
-    <li><strong>Endereço</strong>{ENDERECO}</li>
-    <li><strong>Atendimento</strong>Segunda a sexta, das 9h às 18h</li>
+    {li("WhatsApp", (f'<a href="https://wa.me/{WHATS}" rel="noopener">Enviar mensagem</a>') if WHATS else "")}
+    {li("Telefone", (f'<a href="{tel_href(TEL)}">{TEL}</a>') if TEL else "")}
+    {li("E-mail", f'<a href="mailto:{EMAIL}">{EMAIL}</a>')}
+    {li("Endereço", ENDERECO)}
+    {li("Atendimento", D["atendimento"])}
   </ul>
   <div class="nota" style="margin-top:24px"><strong>Para a conversa render mais:</strong> tenha à mão a lista de dívidas (credor, saldo, parcela) e o faturamento dos últimos meses.</div></aside>
 </div></section>
@@ -453,20 +478,20 @@ def contato():
 
 
 def legal(arquivo, titulo, blocos):
-    corpo = f"""<section class="page-hero"><div class="container"><h1>{titulo}</h1><p class="lead">Última atualização: [data].</p></div></section>
+    corpo = f"""<section class="page-hero"><div class="container"><h1>{titulo}</h1><p class="lead">Última atualização: {D["atualizacao_politicas"]}.</p></div></section>
 <section><div class="container prose">{"".join(f"<h2>{h}</h2><p>{t}</p>" for h, t in blocos)}</div></section>"""
     page(arquivo, f"{titulo} | Lastro", titulo, corpo)
 
 
 def legais():
     legal("privacidade.html", "Política de privacidade", [
-        ("Quem somos", f"{RAZAO}, CNPJ [00.000.000/0000-00], é a controladora dos dados pessoais coletados por este site."),
+        ("Quem somos", f"{RAZAO}" + (f", CNPJ {D['cnpj']}," if D["cnpj"] else "") + " é a controladora dos dados pessoais coletados por este site."),
         ("Dados coletados", "Nome, empresa, e-mail, telefone, faixa de faturamento e a mensagem informada nos formulários. A calculadora de dívidas não envia dados: os valores ficam apenas no seu navegador."),
         ("Finalidade", "Responder ao contato, agendar conversas e, quando autorizado, enviar a carta mensal por e-mail e conteúdos pelo WhatsApp."),
         ("Base legal", "Consentimento, para comunicações; e procedimentos preliminares a contrato, para o atendimento solicitado (Lei 13.709/2018, art. 7º, I e V)."),
         ("Compartilhamento", "Não vendemos dados. Usamos prestadores necessários à operação (hospedagem, e-mail, planilhas), sob obrigação de confidencialidade."),
         ("Seus direitos", f"Acesso, correção, exclusão e revogação do consentimento pelo e-mail {EMAIL}."),
-        ("Encarregado de dados", "[Nome] — [e-mail]."),
+        ("Encarregado de dados", D["encarregado"] or f"Contato pelo e-mail {EMAIL}."),
     ])
     legal("termos.html", "Termos de uso", [
         ("Caráter informativo", "Os materiais e a calculadora têm finalidade educativa e não constituem recomendação individual. Decisões devem considerar a situação específica de cada empresa."),
@@ -509,3 +534,5 @@ contato(); legais(); pagina_404(); extras()
 if MODO == "claude":
     painel()
 print("ok", len(list(OUT.glob("**/*.html"))), "páginas")
+if FALTANDO:
+    print("ATENÇÃO — preencha em fonte/dados.py antes de divulgar:", ", ".join(FALTANDO))
